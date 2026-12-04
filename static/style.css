@@ -1,0 +1,572 @@
+/* ============================================================
+   Hostel Management Portal — Full Stylesheet
+   ============================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+body {
+    background: #f4f7fc;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    min-height: 100vh;
+}
+
+/* ---------- APP SHELL ---------- */
+.app-container {
+    max-width: 1400px;
+    width: 100%;
+    background: white;
+    border-radius: 36px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    padding: 24px 28px 28px;
+}
+
+/* ---------- HEADER ---------- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.logo h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0b2b5c, #1e4a8b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+}
+
+.logo i {
+    color: #1e4a8b;
+    margin-right: 8px;
+    font-size: 1.7rem;
+}
+
+/* ---------- ROLE SWITCHER ---------- */
+.login-role {
+    display: flex;
+    gap: 10px;
+    background: #eef3fb;
+    padding: 6px;
+    border-radius: 60px;
+}
+
+.role-btn {
+    padding: 10px 22px;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    border-radius: 40px;
+    cursor: pointer;
+    color: #4a5f7a;
+    transition: 0.2s;
+    font-size: 0.9rem;
+}
+
+.role-btn.active {
+    background: #0b2b5c;
+    color: white;
+    box-shadow: 0 6px 12px rgba(11, 43, 92, 0.2);
+}
+
+.role-btn i {
+    margin-right: 6px;
+}
+
+.role-btn:hover:not(.active) {
+    background: #dde7f7;
+}
+
+/* ---------- DASHBOARD GRID ---------- */
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 22px;
+    margin-top: 6px;
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* ---------- CARDS ---------- */
+.card {
+    background: white;
+    border-radius: 24px;
+    padding: 20px 22px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.02);
+    border: 1px solid #e9eef4;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.card-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #122b4e;
+}
+
+.card-header i {
+    color: #1e4a8b;
+    font-size: 1.3rem;
+}
+
+/* ---------- MESS STATUS ---------- */
+.mess-status {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    background: #f9fcff;
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+}
+
+.mess-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+}
+
+.mess-item i {
+    width: 22px;
+    color: #1e4a8b;
+}
+
+.status-badge {
+    background: #e3f0e8;
+    color: #1d7a4c;
+    padding: 4px 12px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-badge.closed {
+    background: #fce9e9;
+    color: #b13e3e;
+}
+
+/* ---------- MENU ---------- */
+.menu-day {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.menu-item {
+    background: #f7faff;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+}
+
+.menu-item strong {
+    display: block;
+    color: #1e4a8b;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+}
+
+.menu-item span {
+    font-weight: 500;
+    color: #1f2e45;
+}
+
+/* ---------- ROW GRID ---------- */
+.row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+/* ---------- MINI CARD ---------- */
+.mini-card {
+    background: #f9fbfe;
+    padding: 14px 16px;
+    border-radius: 18px;
+}
+
+.mini-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1e4a8b;
+}
+
+.mini-card input {
+    border: 1px solid #dbe4f0;
+    border-radius: 10px;
+    outline: none;
+    font-size: 0.85rem;
+    transition: border-color 0.2s;
+}
+
+.mini-card input:focus {
+    border-color: #1e4a8b;
+}
+
+/* ---------- BUTTONS ---------- */
+.button {
+    background: #1e4a8b;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.button.outline {
+    background: white;
+    color: #1e4a8b;
+    border: 1.5px solid #1e4a8b;
+}
+
+.button.small {
+    padding: 6px 14px;
+    font-size: 0.75rem;
+}
+
+.button:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+.button:active {
+    transform: translateY(0);
+}
+
+/* ---------- FLEX HELPERS ---------- */
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ---------- CONTACT LIST ---------- */
+.contact-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 8px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    background: #f1f5fb;
+    padding: 6px 14px;
+    border-radius: 30px;
+}
+
+.contact-item i {
+    color: #1e4a8b;
+}
+
+/* ---------- CHAT CARD ---------- */
+.chat-card {
+    background: #0b2b5c;
+    border-radius: 24px;
+    padding: 18px 16px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    height: 380px;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.chat-header i {
+    font-size: 1.6rem;
+}
+
+.chat-header h3 {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 6px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+.msg {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 8px 12px;
+    border-radius: 16px;
+    max-width: 90%;
+    white-space: pre-line;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.msg.bot {
+    background: rgba(255, 255, 255, 0.2);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.msg.user {
+    background: #3a6ab0;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-input {
+    display: flex;
+    background: white;
+    border-radius: 40px;
+    padding: 4px 4px 4px 16px;
+    align-items: center;
+}
+
+.chat-input input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 0.85rem;
+    background: transparent;
+    color: #1f2e45;
+}
+
+.chat-input button {
+    background: #1e4a8b;
+    border: none;
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.chat-input button:hover {
+    background: #2a5ca8;
+}
+
+/* ---------- NOTIFICATIONS ---------- */
+.notif-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef3f9;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.notif-item:last-child {
+    border: none;
+}
+
+.notif-icon {
+    background: #e9f0fd;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1e4a8b;
+    flex-shrink: 0;
+}
+
+/* ---------- LOGIN BOX ---------- */
+#loginBox input {
+    border: 1px solid #dbe4f0;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#loginBox input:focus {
+    border-color: #1e4a8b;
+}
+
+/* ---------- PANELS ---------- */
+.role-panel {
+    display: none;
+}
+
+.role-panel.active-role {
+    display: block;
+}
+
+/* ---------- MISC ---------- */
+.login-note {
+    margin-top: 20px;
+    font-size: 0.75rem;
+    color: #6e7f96;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    background: #f0f3f9;
+    padding: 2px 10px;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    color: #1e4a8b;
+    display: inline-block;
+}
+
+.highlight {
+    background: #fff6e0;
+}
+
+.warden-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* ---------- SCROLLBAR (GLOBAL) ---------- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c7d3e3;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a9b8cd;
+}
+
+/* ---------- LINKS ---------- */
+a {
+    color: #1e4a8b;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 950px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+    .right-panel {
+        grid-row: 1;
+    }
+    .chat-card {
+        height: 320px;
+    }
+}
+
+@media (max-width: 700px) {
+    .row-2 {
+        grid-template-columns: 1fr;
+    }
+    .menu-day {
+        grid-template-columns: 1fr;
+    }
+    .mess-status {
+        gap: 14px;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-container {
+        padding: 16px;
+        border-radius: 24px;
+    }
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .login-role {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .role-btn {
+        flex: 1;
+        padding: 8px 10px;
+        font-size: 0.75rem;
+    }
+    .role-btn i {
+        margin-right: 3px;
+    }
+    .card {
+        padding: 16px;
+    }
+}
