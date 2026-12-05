@@ -1,0 +1,28 @@
+:root{--bg:#0B1020;--s:#141C34;--s2:#0F162B;--s3:#1A2340;--line:#2E3959;--tx:#E0E4FB;--mu:#A6AAC0;--rose:#F43F5E;--rose2:#FB7185;--cob:#3B82F6;--ok:#22C55E;--warn:#F59E0B;--cy:#47C4FF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px 'Alata',sans-serif}
+h1,h2,h3,b,button,.tabs{font-family:'Instrument Sans',sans-serif}i{color:var(--rose2);font-style:normal}
+.hidden{display:none!important}.muted,small{color:var(--mu)}.err{background:#9F0519;padding:8px 12px;border-radius:10px;margin:0}
+.brand{display:flex;gap:12px;align-items:center;padding:20px 32px}.brand small{display:block;color:var(--cy);font-family:'Red Hat Mono'}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--rose);color:var(--bg);display:grid;place-items:center;font-size:22px}
+.login-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;padding:16px 32px;max-width:1200px;margin:auto;align-items:center}
+.card{background:var(--s);border:1px solid var(--line);border-radius:24px;padding:24px}.hero h1{font-size:38px;margin:0 0 12px}
+.demo{background:var(--s2);padding:12px;border-radius:12px;font-family:'Red Hat Mono';font-size:12px;color:var(--cy)}
+form{display:flex;flex-direction:column;gap:12px}label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+input,select{background:var(--s2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--cob)}
+.btn{background:var(--rose);color:var(--bg);border:0;border-radius:99px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:14px}
+.btn:hover{background:var(--rose2)}.btn.sm{padding:8px 16px;font-size:13px}.btn.ok{background:var(--ok)}.btn.no{background:var(--s3);color:var(--tx);border:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:99px;padding:4px}
+.tabs button{background:none;border:0;color:var(--mu);padding:9px;border-radius:99px;cursor:pointer;font-weight:600}.tabs .on{background:var(--rose);color:var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 32px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:24px 32px;max-width:1300px;margin:auto}
+.wide{grid-column:1/-1}h3{margin:0 0 14px;font-size:18px}.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.list li{background:var(--s2);border-radius:10px;padding:9px 12px;font-size:13px}.list time{display:block;color:var(--mu);font-size:11px}
+.stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.pill{align-self:flex-start;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700;background:var(--warn);color:#451A03}
+.pill.Approved,.pill.Returned,.pill.on{background:var(--ok);color:#052E16}.pill.Rejected{background:#9F0519;color:#fff}.pill.Left{background:var(--cob);color:#fff}
+.pass{border:2px dashed var(--rose2);background:var(--s3)}.code{font-family:'Red Hat Mono';font-size:22px;color:var(--rose2)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.now td{background:var(--s3)}
+.scroll{overflow-x:auto}.toast{position:fixed;bottom:24px;right:24px;background:var(--rose);color:var(--bg);padding:14px 20px;border-radius:16px;font-weight:700;max-width:320px;z-index:9}
+@media(max-width:800px){.login-grid{grid-template-columns:1fr}.hero h1{font-size:28px}.grid,.top,.brand{padding-left:16px;padding-right:16px}}

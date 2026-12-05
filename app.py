@@ -1,195 +1,171 @@
-# app.py
-from flask import Flask, request, jsonify, send_from_directory
-from flask_cors import CORS
-from models import (
-    USERS, CONTACTS, MENU, HOT_WATER_TIMINGS, EVENTS, LAUNDRY,
-    COMPLAINTS, add_complaint, OUTPASSES, add_outpass,
-    HEALTH_REPORTS, add_health_report, NOTIFICATIONS, notify,
-)
-from chatbot import bot_reply
-import os
+"""CAMPUS NEST - Hostel Outpass & Care portal (Flask + SQLite)."""
+import sqlite3, json, random
+from datetime import datetime
+from flask import Flask, request, session, jsonify, send_file
 
-app = Flask(__name__, static_folder="static", static_url_path="")
-CORS(app)
+app = Flask(__name__)
+app.secret_key = "campus-nest-demo"
+DB = "campus.db"
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
-# ----------------- AUTH -----------------
-@app.route("/api/login", methods=["POST"])
-def login():
-    data = request.json or {}
-    username = data.get("username", "").strip()
-    password = data.get("password", "")
-    user = USERS.get(username)
-    if not user or user["password"] != password:
-        return jsonify({"ok": False, "error": "Invalid credentials"}), 401
-    return jsonify({
-        "ok": True,
-        "username": username,
-        "role": user["role"],
-        "name": user["name"],
-        "phone": user.get("phone", ""),
-        "child": user.get("child"),   # for parents
-    })
+def q(sql, a=(), one=False):
+    c = sqlite3.connect(DB); c.row_factory = sqlite3.Row
+    cur = c.execute(sql, a); rows = [dict(r) for r in cur.fetchall()]
+    c.commit(); c.close()
+    return (rows[0] if rows else None) if one else rows
 
-# ----------------- STATIC / META -----------------
+def now(): return datetime.now().strftime("%d %b %Y, %I:%M %p")
+def note(msg, role=None, uid=None): q("INSERT INTO notes(role,uid,msg,at) VALUES(?,?,?,?)", (role, uid, msg, now()))
+def kv(k, v=None):
+    if v is None:
+        r = q("SELECT v FROM kv WHERE k=?", (k,), True); return json.loads(r["v"]) if r else None
+    q("INSERT OR REPLACE INTO kv VALUES(?,?)", (k, json.dumps(v)))
+
+def init():
+    q("CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, role, name, phone, pw, ward, gender)")
+    q("CREATE TABLE IF NOT EXISTS outpass(id INTEGER PRIMARY KEY AUTOINCREMENT, sid, sname, reason, dest, leave_at, return_on, status, code, left_at, back_at, created)")
+    q("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, role, uid, msg, at)")
+    q("CREATE TABLE IF NOT EXISTS kv(k PRIMARY KEY, v)")
+    q("CREATE TABLE IF NOT EXISTS laundry(sid PRIMARY KEY, status, at)")
+    q("CREATE TABLE IF NOT EXISTS health(id INTEGER PRIMARY KEY AUTOINCREMENT, sid, sname, issue, status, at)")
+    if q("SELECT 1 FROM users"): return
+    U = [("24CS1042", "student", "Ravi Kumar", "9000000001", "1234", None, "boys"),
+         ("24CS2077", "student", "Ananya Reddy", "9000000002", "1234", None, "girls"),
+         ("24EC1015", "student", "Sai Teja", "9000000003", "1234", None, "boys"),
+         ("PAR-1042", "parent", "Mr. Kumar (Ravi's father)", "9100000001", "1234", "24CS1042", None),
+         ("PAR-2077", "parent", "Mrs. Reddy (Ananya's mother)", "9100000002", "1234", "24CS2077", None),
+         ("PAR-1015", "parent", "Mr. Teja (Sai's father)", "9100000003", "1234", "24EC1015", None),
+         ("WRD-B01", "warden", "Boys Warden - Mr. Srinivas", "9200000001", "1234", None, "boys"),
+         ("WRD-G01", "warden", "Girls Warden - Mrs. Lakshmi", "9200000002", "1234", None, "girls")]
+    for u in U: q("INSERT INTO users VALUES(?,?,?,?,?,?,?)", u)
+    m = {"breakfast": "Idli, Sambar, Chutney", "lunch": "Rice, Dal, Veg Curry, Curd",
+         "snacks": "Tea & Samosa", "dinner": "Chapati, Paneer Curry, Rice"}
+    kv("menu", {d: dict(m) for d in DAYS})
+    kv("timings", {"Breakfast": "7:30 AM - 9:00 AM", "Lunch": "12:30 PM - 2:00 PM",
+                   "Snacks": "5:00 PM - 5:30 PM", "Dinner": "7:30 PM - 9:00 PM"})
+    kv("hotwater", {"on": False, "slot": "5:00 AM - 8:00 AM & 6:00 PM - 8:00 PM"})
+    kv("contacts", [{"name": "Boys Warden - Mr. Srinivas", "phone": "9200000001"},
+                    {"name": "Girls Warden - Mrs. Lakshmi", "phone": "9200000002"},
+                    {"name": "Hostel Head (Main Management) - Dr. Rao", "phone": "9200000099"}])
+
+init()
+
+def me(): return q("SELECT * FROM users WHERE id=?", (session.get("uid"),), True)
+def need(*roles):
+    u = me()
+    return u if u and u["role"] in roles else None
+
 @app.route("/")
-def home():
-    return send_from_directory("static", "index.html")
+def index(): return send_file("index.html")
 
-@app.route("/api/meta")
-def meta():
-    """Everything a student dashboard needs on first load."""
-    return jsonify({
-        "menu": MENU,
-        "hot_water": HOT_WATER_TIMINGS,
-        "events": EVENTS,
-        "contacts": CONTACTS,
-        "notifications": [n for n in NOTIFICATIONS if n["role"] in ("student", "all")][-10:],
-    })
+@app.route("/static/style.css")
+def stylesheet(): return send_file("style.css")
 
-# ----------------- COMPLAINTS -----------------
-@app.route("/api/complaints", methods=["GET", "POST"])
-def complaints():
-    if request.method == "POST":
-        data = request.json or {}
-        student = data.get("student", "unknown")
-        text = data.get("text", "").strip()
-        if not text:
-            return jsonify({"error": "text required"}), 400
-        c = add_complaint(student, text)
-        # notify warden
-        notify("warden", f"New {c['category']} complaint from {student}: {text}")
-        return jsonify({"ok": True, "complaint": c}), 201
-    # GET – optional filter by student
-    student = request.args.get("student")
-    if student:
-        return jsonify([c for c in COMPLAINTS if c["student"] == student])
-    return jsonify(COMPLAINTS)
+@app.route("/static/app.js")
+def javascript(): return send_file("app.js")
 
-@app.route("/api/complaints/<int:cid>/resolve", methods=["POST"])
-def resolve_complaint(cid):
-    for c in COMPLAINTS:
-        if c["id"] == cid:
-            c["status"] = "resolved"
-            notify("student", f"Your complaint #{cid} has been resolved.")
-            return jsonify({"ok": True, "complaint": c})
-    return jsonify({"error": "not found"}), 404
+@app.post("/api/login")
+def login():
+    d = request.json; u = q("SELECT * FROM users WHERE id=? AND role=?", (d.get("id", "").strip().upper(), d.get("role")), True)
+    if not u or u["phone"] != d.get("phone", "").strip() or u["pw"] != d.get("pw"):
+        return jsonify(error="Invalid ID, phone number or password"), 401
+    session["uid"] = u["id"]; return jsonify(ok=True)
 
-@app.route("/api/complaints/<int:cid>/escalate", methods=["POST"])
-def escalate_complaint(cid):
-    """Warden didn't act in time → escalate to head warden."""
-    for c in COMPLAINTS:
-        if c["id"] == cid:
-            c["escalated"] = True
-            notify("warden", f"Complaint #{cid} escalated to HEAD WARDEN.")
-            return jsonify({"ok": True, "complaint": c})
-    return jsonify({"error": "not found"}), 404
+@app.post("/api/logout")
+def logout(): session.clear(); return jsonify(ok=True)
 
-# ----------------- OUTPASS -----------------
-@app.route("/api/outpass", methods=["GET", "POST"])
+@app.get("/api/state")
+def state():
+    u = me()
+    if not u: return jsonify(error="login"), 401
+    r = u["role"]; s = {"user": {k: u[k] for k in ("id", "role", "name", "gender")}}
+    if r == "student": op = q("SELECT * FROM outpass WHERE sid=? ORDER BY id DESC", (u["id"],))
+    elif r == "parent": op = q("SELECT * FROM outpass WHERE sid=? ORDER BY id DESC", (u["ward"],))
+    else: op = q("SELECT * FROM outpass ORDER BY id DESC")
+    s["outpasses"] = op
+    s["notes"] = q("SELECT * FROM notes WHERE (role=? AND uid IS NULL) OR uid=? ORDER BY id DESC LIMIT 15", (r, u["id"]))
+    for k in ("menu", "timings", "hotwater", "contacts"): s[k] = kv(k)
+    sid = u["id"] if r == "student" else u["ward"]
+    if r == "warden":
+        s["students"] = q("SELECT id,name FROM users WHERE role='student'")
+        s["laundry"] = q("SELECT l.*,u.name FROM laundry l JOIN users u ON u.id=l.sid")
+        s["health"] = q("SELECT * FROM health ORDER BY id DESC")
+    else:
+        s["laundry"] = q("SELECT * FROM laundry WHERE sid=?", (sid,))
+        s["health"] = q("SELECT * FROM health WHERE sid=? ORDER BY id DESC", (sid,))
+    return jsonify(s)
+
+@app.post("/api/outpass")
 def outpass():
-    if request.method == "POST":
-        data = request.json or {}
-        op = add_outpass(
-            data.get("student", "unknown"),
-            data.get("destination", ""),
-            data.get("from_date", ""),
-            data.get("to_date", ""),
-        )
-        notify("parent",  f"Outpass request from {op['student']} → {op['destination']}")
-        notify("warden",  f"Outpass request (awaiting parent) from {op['student']}")
-        return jsonify({"ok": True, "outpass": op}), 201
-    return jsonify(OUTPASSES)
+    u = need("student"); d = request.json
+    if not u: return jsonify(error="forbidden"), 403
+    q("INSERT INTO outpass(sid,sname,reason,dest,leave_at,return_on,status,created) VALUES(?,?,?,?,?,?,?,?)",
+      (u["id"], u["name"], d["reason"], d["dest"], d["leave_at"], d["return_on"], "Waiting for parent", now()))
+    p = q("SELECT id FROM users WHERE ward=?", (u["id"],), True)
+    note(f"{u['name']} requested an outpass to {d['dest']}. Please approve or reject.", None, p["id"])
+    note(f"New outpass request from {u['name']} (waiting for parent approval).", "warden")
+    return jsonify(ok=True)
 
-@app.route("/api/outpass/<int:oid>/parent_approve", methods=["POST"])
-def parent_approve(oid):
-    for op in OUTPASSES:
-        if op["id"] == oid:
-            op["parent_approved"] = True
-            notify("warden", f"✅ Parent approved outpass #{oid} for {op['student']}. Awaiting your approval.")
-            return jsonify({"ok": True, "outpass": op})
-    return jsonify({"error": "not found"}), 404
+@app.post("/api/outpass/<int:i>/<act>")
+def outpass_act(i, act):
+    u = need("parent", "warden"); o = q("SELECT * FROM outpass WHERE id=?", (i,), True)
+    if not u or not o: return jsonify(error="forbidden"), 403
+    if u["role"] == "parent" and act in ("approve", "reject") and o["sid"] == u["ward"]:
+        if act == "approve":
+            q("UPDATE outpass SET status='Approved', code=? WHERE id=?", ("NEST-%04d" % random.randint(0, 9999), i))
+            note(f"Outpass APPROVED by parent. {o['sname']} leaves {o['leave_at'].replace('T', ' ')}, returns {o['return_on']}.", "warden")
+            note("Your outpass is approved and issued! Show it at the gate.", None, o["sid"])
+        else:
+            q("UPDATE outpass SET status='Rejected' WHERE id=?", (i,))
+            note("Your outpass was rejected by your parent.", None, o["sid"])
+    elif u["role"] == "warden" and act in ("left", "back") and o["status"] in ("Approved", "Left campus"):
+        if act == "left":
+            q("UPDATE outpass SET status='Left campus', left_at=? WHERE id=?", (now(), i))
+            note(f"{o['sname']} left the campus at {now()}. Expected return: {o['return_on']}.", None, "PAR-" + o["sid"][-4:])
+        else:
+            q("UPDATE outpass SET status='Returned', back_at=? WHERE id=?", (now(), i))
+            note(f"{o['sname']} has returned to the hostel.", None, "PAR-" + o["sid"][-4:])
+    return jsonify(ok=True)
 
-@app.route("/api/outpass/<int:oid>/warden_approve", methods=["POST"])
-def warden_approve(oid):
-    for op in OUTPASSES:
-        if op["id"] == oid:
-            if not op["parent_approved"]:
-                return jsonify({"error": "Parent must approve first"}), 400
-            op["warden_approved"] = True
-            notify("student", f"🎫 Outpass #{oid} APPROVED. Show at gate.")
-            return jsonify({"ok": True, "outpass": op})
-    return jsonify({"error": "not found"}), 404
-
-@app.route("/api/outpass/<int:oid>/return", methods=["POST"])
-def outpass_return(oid):
-    for op in OUTPASSES:
-        if op["id"] == oid:
-            op["returned"] = True
-            notify("warden", f"🔁 {op['student']} has RETURNED from outpass #{oid}.")
-            return jsonify({"ok": True, "outpass": op})
-    return jsonify({"error": "not found"}), 404
-
-# ----------------- LAUNDRY -----------------
-@app.route("/api/laundry")
-def laundry():
-    student = request.args.get("student")
-    items = [l for l in LAUNDRY if not student or l["student"] == student]
-    return jsonify(items)
-
-# ----------------- HEALTH -----------------
-@app.route("/api/health", methods=["GET", "POST"])
+@app.post("/api/health")
 def health():
-    if request.method == "POST":
-        data = request.json or {}
-        h = add_health_report(data.get("student", "unknown"), data.get("issue", "").strip())
-        notify("warden", f"🏥 Health report from {h['student']}: {h['issue']}")
-        return jsonify({"ok": True, "health": h}), 201
-    return jsonify(HEALTH_REPORTS)
+    u = need("student"); d = request.json
+    q("INSERT INTO health(sid,sname,issue,status,at) VALUES(?,?,?,?,?)", (u["id"], u["name"], d["issue"], "Reported", now()))
+    note(f"SICK: {u['name']} reported: {d['issue']}. Arrange vehicle.", "warden")
+    return jsonify(ok=True)
 
-@app.route("/api/health/<int:hid>/hospital", methods=["POST"])
-def send_hospital(hid):
-    for h in HEALTH_REPORTS:
-        if h["id"] == hid:
-            h["status"] = "hospital_sent"
-            notify("student", f"🏥 You have been sent to hospital for report #{hid}.")
-            return jsonify({"ok": True, "health": h})
-    return jsonify({"error": "not found"}), 404
+@app.post("/api/health/<int:i>")
+def health_act(i):
+    if not need("warden"): return jsonify(error="forbidden"), 403
+    h = q("SELECT * FROM health WHERE id=?", (i,), True)
+    q("UPDATE health SET status='Vehicle sent to hospital' WHERE id=?", (i,))
+    note("Hostel vehicle is on the way to take you to the hospital.", None, h["sid"])
+    note(f"{h['sname']} is being taken to the hospital by the hostel vehicle.", None, "PAR-" + h["sid"][-4:])
+    return jsonify(ok=True)
 
-# ----------------- NOTIFICATIONS -----------------
-@app.route("/api/notifications")
-def notifications():
-    role = request.args.get("role", "student")
-    items = [n for n in NOTIFICATIONS if n["role"] in (role, "all")][-20:]
-    return jsonify(items)
+@app.post("/api/menu")
+def menu():
+    if not need("warden"): return jsonify(error="forbidden"), 403
+    d = request.json; m = kv("menu"); m[d["day"]][d["meal"]] = d["item"]; kv("menu", m)
+    note(f"Menu updated: {d['day']} {d['meal']} - {d['item']}", "student"); return jsonify(ok=True)
 
-# ----------------- CHATBOT -----------------
-@app.route("/api/chat", methods=["POST"])
-def chat():
-    data = request.json or {}
-    text = data.get("message", "").strip()
-    student = data.get("student", "student")
-    if not text:
-        return jsonify({"error": "message required"}), 400
-    result = bot_reply(text, student)
-    return jsonify({"ok": True, **result})
+@app.post("/api/foodready")
+def foodready():
+    if not need("warden"): return jsonify(error="forbidden"), 403
+    meal = request.json["meal"]; note(f"{meal} is READY to serve. Timing: {kv('timings')[meal]}", "student"); return jsonify(ok=True)
 
-# ----------------- MESS STATUS (dynamic) -----------------
-@app.route("/api/mess/status")
-def mess_status():
-    """Very small helper that tells whether mess is currently open."""
-    from datetime import datetime
-    now = datetime.now().strftime("%H:%M")
-    open_sessions = []
-    for meal, info in MENU.items():
-        if info["start"] <= now <= info["end"]:
-            open_sessions.append(meal)
-    return jsonify({
-        "open": bool(open_sessions),
-        "sessions_open": open_sessions,
-        "menu": MENU,
-        "hot_water": HOT_WATER_TIMINGS,
-    })
+@app.post("/api/hotwater")
+def hotwater():
+    if not need("warden"): return jsonify(error="forbidden"), 403
+    h = kv("hotwater"); h["on"] = not h["on"]; kv("hotwater", h)
+    note("Hot water is now " + ("ON" if h["on"] else "OFF"), "student"); return jsonify(ok=True)
+
+@app.post("/api/laundry")
+def laundry():
+    if not need("warden"): return jsonify(error="forbidden"), 403
+    d = request.json; q("INSERT OR REPLACE INTO laundry VALUES(?,?,?)", (d["sid"], d["status"], now()))
+    if d["status"] == "Ready for pickup": note("Your washed clothes are ready. Collect them from the laundry.", None, d["sid"])
+    return jsonify(ok=True)
 
 if __name__ == "__main__":
-    os.makedirs("static", exist_ok=True)
-    app.run(debug=True, port=5000)
+    app.run(debug=True)

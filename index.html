@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMPUS NEST - Hostel Outpass &amp; Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<section id="login-view">
+  <header class="brand"><span class="logo">&#9790;</span><div><b>CAMPUS <i>NEST</i></b><small>Hostel Care &amp; Outpass</small></div></header>
+  <div class="login-grid">
+    <div class="hero card"><h1>Your hostel voice, <i>heard in minutes.</i></h1>
+      <p>Request an outpass, get parent approval, track food, hot water, laundry and health help, all in one portal.</p>
+      <p class="demo">Demo logins (password 1234):<br>Student 24CS1042 / 9000000001<br>Parent PAR-1042 / 9100000001<br>Warden WRD-B01 / 9200000001</p></div>
+    <form id="login-form" class="card">
+      <h2>CAMPUS <i>NEST</i></h2><p id="sub" class="muted"></p>
+      <div class="tabs" id="tabs"><button type="button" data-r="student" class="on">Student</button><button type="button" data-r="parent">Parent</button><button type="button" data-r="warden">Warden</button></div>
+      <label><span id="idl">Student ID card number</span><input id="uid" placeholder="24CS1042" required></label>
+      <label>Phone number<input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit phone" required></label>
+      <label>Password<input id="pw" type="password" placeholder="Password" required></label>
+      <p id="err" class="err hidden"></p>
+      <button class="btn">Sign In</button>
+    </form>
+  </div>
+</section>
+
+<section id="app-view" class="hidden">
+  <header class="top"><div class="brand"><span class="logo">&#9790;</span><b>CAMPUS <i>NEST</i></b></div>
+    <div><span id="who"></span> <button class="btn sm" id="logout">Log out</button></div></header>
+  <main class="grid">
+    <article class="card wide"><h3>Notifications</h3><ul id="notes" class="list"></ul></article>
+
+    <article class="card r-student"><h3>Request outpass</h3>
+      <form id="op-form"><input id="reason" placeholder="Reason (e.g. Family function)" required>
+        <input id="dest" placeholder="Destination" required>
+        <label>Leaving date &amp; time<input id="leave" type="datetime-local" required></label>
+        <label>Expected return date<input id="ret" type="date" required></label>
+        <button class="btn">Send to parent</button></form></article>
+
+    <article class="card wide r-student r-parent r-warden"><h3 id="op-title">Outpasses</h3><div id="ops" class="stack"></div></article>
+
+    <article class="card wide"><h3>Food menu <small id="today"></small></h3><div class="scroll"><table id="menu"></table></div>
+      <form id="menu-form" class="r-warden row"><select id="m-day"></select><select id="m-meal"><option>breakfast</option><option>lunch</option><option>snacks</option><option>dinner</option></select><input id="m-item" placeholder="New item" required><button class="btn sm">Update menu</button></form></article>
+
+    <article class="card"><h3>Mess timings</h3><ul id="timings" class="list"></ul>
+      <div class="r-warden"><p class="muted">Food ready? Notify students:</p><div id="ready" class="row"></div></div></article>
+
+    <article class="card"><h3>Hot water</h3><p id="hw"></p><button class="btn sm r-warden" id="hw-btn">Turn on / off</button></article>
+
+    <article class="card r-student r-parent"><h3>Laundry</h3><p id="ld" class="muted"></p></article>
+    <article class="card r-warden"><h3>Laundry update</h3><form id="ld-form"><select id="ld-sid"></select><select id="ld-st"><option>Collected</option><option>Washing</option><option>Ready for pickup</option></select><button class="btn sm">Update</button></form><ul id="ld-list" class="list"></ul></article>
+
+    <article class="card r-student"><h3>Health portal</h3><form id="hl-form"><input id="issue" placeholder="Describe how you feel" required><button class="btn sm">Alert warden</button></form></article>
+    <article class="card wide r-student r-parent r-warden"><h3>Health requests</h3><div id="hl" class="stack"></div></article>
+
+    <article class="card"><h3>Emergency contacts</h3><ul id="contacts" class="list"></ul></article>
+  </main>
+</section>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body></html>
